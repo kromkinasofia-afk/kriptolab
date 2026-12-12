@@ -1,0 +1,550 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Криптолаборатория — шифры Цезаря и Виженера и их взлом</title>
+<style>:root{--deep:#028090;--deep2:#01606d;--mint:#00A896;--green:#02C39A;--ink:#1F2937;--ink2:#4B5563;--mute:#6B7280;--line:#D7E3E6;--mist:#F2F8F9;--card:#fff;--warn:#B45309;--warn-bg:#FEF3C7;--bad:#B91C1C;--ok:#047857;--ok-bg:#D1FAE5;--shadow:0 6px 22px rgba(2,128,144,.12)}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--mist);color:var(--ink);font:16px/1.55 Calibri,"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+h1,h2,h3{font-family:Cambria,Georgia,"Times New Roman",serif;line-height:1.2;margin:0}
+.wrap{max-width:980px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left,0px)) 48px}
+header.top{background:linear-gradient(135deg,var(--deep),var(--deep2));color:#fff;padding:22px 0 0}
+header.top .wrap{padding-bottom:0}
+.brand{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.brand h1{font-size:clamp(26px,5vw,38px)}
+.brand p{margin:6px 0 0;color:#CFEFEC;max-width:560px}
+.lang{display:flex;gap:6px;background:rgba(255,255,255,.14);padding:4px;border-radius:12px}
+.lang button{border:0;background:transparent;color:#fff;font:inherit;font-weight:700;padding:7px 16px;border-radius:9px;cursor:pointer}
+.lang button[aria-pressed=true]{background:#fff;color:var(--deep2)}
+nav.tabs{display:flex;gap:4px;margin-top:18px;overflow-x:auto}
+nav.tabs button{border:0;background:transparent;color:#CFEFEC;font:inherit;font-weight:700;padding:12px 18px;border-radius:12px 12px 0 0;cursor:pointer;white-space:nowrap}
+nav.tabs button[aria-selected=true]{background:var(--mist);color:var(--deep2)}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+main{padding-top:22px}
+.panel[hidden]{display:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:var(--shadow);margin-bottom:16px}
+.card h2{font-size:22px;margin-bottom:6px}
+.card h3{font-size:17px;margin-bottom:6px}
+.muted{color:var(--ink2)}.small{font-size:14px}
+label.f{display:block;font-weight:700;font-size:14px;color:var(--ink2);margin:12px 0 5px}
+textarea,input[type=text],input[type=number],select{width:100%;font:inherit;color:var(--ink);background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px}
+textarea{min-height:120px;resize:vertical}
+textarea.out{background:var(--mist)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:700px){.grid2{grid-template-columns:1fr}}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.seg button{border:0;background:transparent;font:inherit;font-weight:700;color:var(--ink2);padding:9px 16px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--deep);color:#fff}
+.btn{border:0;font:inherit;font-weight:700;border-radius:12px;padding:10px 18px;cursor:pointer;background:var(--deep);color:#fff}
+.btn:hover{background:var(--deep2)}
+.btn.soft{background:#E1F1F3;color:var(--deep2)}.btn.soft:hover{background:#CDE8EB}
+.btn[disabled]{opacity:.5;cursor:default}
+.pill{display:inline-block;border-radius:99px;padding:3px 12px;font-size:13px;font-weight:700;background:#E1F1F3;color:var(--deep2)}
+.pill.ok{background:var(--ok-bg);color:var(--ok)}.pill.warn{background:var(--warn-bg);color:var(--warn)}
+.note{border-radius:12px;padding:10px 14px;font-size:14.5px;margin:12px 0;background:#E1F1F3;color:var(--deep2)}
+.note.warn{background:var(--warn-bg);color:#78350F}.note.ok{background:var(--ok-bg);color:#065F46}
+.strip{overflow-x:auto;padding-bottom:6px}
+.strip .r{display:flex;gap:3px;margin:3px 0;align-items:center}
+.strip .r .lab{flex:none;width:62px;font-size:12px;font-weight:700;color:var(--mute)}
+.strip .c{flex:none;width:26px;height:30px;display:grid;place-items:center;border-radius:7px;background:#fff;border:1px solid var(--line);font-weight:700;font-family:Consolas,"Courier New",monospace}
+.strip .c.b{background:#E1F1F3;border-color:#A9D8DE;color:var(--deep2)}
+.strip .c.hl{background:var(--deep);border-color:var(--deep);color:#fff}
+.strip .arrow{flex:none;width:26px;text-align:center;color:var(--mute)}
+.mono{font-family:Consolas,"Courier New",monospace}
+.big{font-size:20px;font-family:Cambria,Georgia,serif;font-weight:700}
+svg.chart{width:100%;height:auto;display:block}
+svg.chart text{font-family:Calibri,"Segoe UI",sans-serif}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--ink2);margin:6px 0}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+table.t{width:100%;border-collapse:collapse;font-size:14.5px}
+table.t th,table.t td{padding:7px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+table.t th{background:#E1F1F3;color:var(--deep2)}
+table.t tr.sel td{background:#F0FAF8;font-weight:700}
+.scroll{overflow-x:auto}
+.steps{counter-reset:s;display:grid;gap:12px;padding:0;margin:8px 0 0;list-style:none}
+.steps li{counter-increment:s;display:flex;gap:12px;align-items:flex-start}
+.steps li::before{content:counter(s);flex:none;width:30px;height:30px;border-radius:50%;background:var(--deep);color:#fff;display:grid;place-items:center;font-weight:700;margin-top:2px}
+.src{font-size:13.5px;color:var(--ink2)}.src a{color:var(--deep2)}
+footer{padding:10px 0 0;color:var(--mute);font-size:13px}
+@media(prefers-reduced-motion:no-preference){.card{transition:box-shadow .2s}}
+
+input[type=range]{accent-color:var(--deep)}
+</style></head><body>
+<!--
+  Криптолаборатория — учебный проект. Это один самостоятельный файл: открой его в любом браузере (Chrome, Edge, Firefox, Safari).
+  Интернет не нужен, ничего не устанавливается, текст никуда не отправляется. Хочешь выложить в сеть бесплатно — GitHub Pages.
+  Внутри: ядро шифров и взлома (CryptoLab), интерфейс и таблицы эксперимента (EXPERIMENT).
+-->
+<header class="top"><div class="wrap">
+  <div class="brand">
+    <div><h1>Криптолаборатория</h1><p>Как шифруют — и как взламывают. Шифры Цезаря и Виженера, а ещё автоматический взлом по частоте букв. Работает прямо в браузере, без интернета.</p></div>
+    <div class="lang" role="group" aria-label="Язык текста"><button type="button" data-lang="ru" aria-pressed="true">Русский</button><button type="button" data-lang="en" aria-pressed="false">English</button></div>
+  </div>
+  <nav class="tabs" role="tablist" aria-label="Разделы">
+    <button role="tab" id="t-enc" data-tab="enc" aria-selected="true" aria-controls="p-enc">1. Шифровать</button>
+    <button role="tab" id="t-brk" data-tab="brk" aria-selected="false" aria-controls="p-brk">2. Взломать</button>
+    <button role="tab" id="t-how" data-tab="how" aria-selected="false" aria-controls="p-how">3. Как это работает</button>
+  </nav>
+</div></header>
+<div class="wrap"><main>
+
+<section class="panel" id="p-enc" role="tabpanel" aria-labelledby="t-enc">
+  <div class="card">
+    <h2>Зашифровать или расшифровать</h2>
+    <p class="muted small" style="margin:0">Буквы выбранного языка заменяются, всё остальное (пробелы, цифры, знаки) остаётся как есть. Регистр букв сохраняется.</p>
+    <label class="f" for="enc-in">Текст</label>
+    <textarea id="enc-in" spellcheck="false"></textarea>
+    <div class="grid2">
+      <div><label class="f">Шифр</label><div class="seg" id="enc-cipher" role="group" aria-label="Шифр"><button type="button" data-v="caesar" aria-pressed="true">Цезарь</button><button type="button" data-v="vigenere" aria-pressed="false">Виженер</button></div></div>
+      <div><label class="f">Действие</label><div class="seg" id="enc-mode" role="group" aria-label="Действие"><button type="button" data-v="1" aria-pressed="true">Зашифровать</button><button type="button" data-v="-1" aria-pressed="false">Расшифровать</button></div></div>
+    </div>
+    <div id="enc-caesar">
+      <label class="f" for="enc-shift">Сдвиг: <span id="enc-shift-v" class="mono"></span></label>
+      <input type="range" id="enc-shift" min="1" max="25" value="3" style="width:100%">
+    </div>
+    <div id="enc-vig" hidden>
+      <label class="f" for="enc-key">Ключ (слово из букв выбранного языка)</label>
+      <input type="text" id="enc-key" autocomplete="off" spellcheck="false">
+    </div>
+    <label class="f" for="enc-out">Результат</label>
+    <textarea id="enc-out" class="out" readonly></textarea>
+    <div class="row" style="margin-top:10px"><button class="btn soft" id="enc-copy" type="button">Копировать</button><button class="btn" id="enc-send" type="button">Отправить на взлом →</button><span id="enc-msg" class="small muted" role="status"></span></div>
+  </div>
+  <div class="card"><h3 id="viz-title">Как это выглядит</h3><div class="strip" id="enc-viz"></div></div>
+</section>
+
+<section class="panel" id="p-brk" role="tabpanel" aria-labelledby="t-brk" hidden>
+  <div class="card">
+    <h2>Взломать шифр без ключа</h2>
+    <p class="muted small" style="margin:0">Вставь шифртекст — программа сама найдёт сдвиг или ключ. Чем длиннее текст, тем надёжнее результат: ниже есть цифры из нашего эксперимента.</p>
+    <label class="f" for="brk-in">Шифртекст</label>
+    <textarea id="brk-in" spellcheck="false"></textarea>
+    <div class="row">
+      <div class="seg" id="brk-kind" role="group" aria-label="Какой шифр"><button type="button" data-v="auto" aria-pressed="true">Определить сам</button><button type="button" data-v="caesar" aria-pressed="false">Это Цезарь</button><button type="button" data-v="vigenere" aria-pressed="false">Это Виженер</button></div>
+      <button class="btn" id="brk-go" type="button">Взломать</button>
+    </div>
+    <div class="row" style="margin-top:10px"><span class="small muted">Примеры:</span><button class="btn soft" id="ex-c" type="button">Цезарь</button><button class="btn soft" id="ex-v" type="button">Виженер</button></div>
+  </div>
+  <div id="brk-out" aria-live="polite"></div>
+</section>
+
+<section class="panel" id="p-how" role="tabpanel" aria-labelledby="t-how" hidden>
+  <div class="card">
+    <h2>Почему простые шифры взламываются</h2>
+    <p>В любом языке одни буквы встречаются часто, а другие редко: в русском это «о», «е», «а», в английском — «e», «t», «a». Шифр Цезаря только сдвигает буквы по алфавиту, поэтому самая частая буква шифртекста почти наверняка скрывает «о» или «е». Это и есть <b>частотный анализ</b>.</p>
+    <ol class="steps">
+      <li><div><b>Считаем буквы.</b> Сколько раз встречается каждая буква шифртекста.</div></li>
+      <li><div><b>Перебираем сдвиги.</b> Для каждого из возможных сдвигов «расшифровываем» текст и считаем, насколько частоты похожи на обычный язык (сумма логарифмов долей букв — чем больше, тем правдоподобнее).</div></li>
+      <li><div><b>Берём лучший.</b> Сдвиг с наибольшей оценкой — это и есть ключ Цезаря.</div></li>
+      <li><div><b>С Виженером сложнее.</b> Ключ — слово, и каждая буква ключа сдвигает «свои» буквы. Сначала по <b>индексу совпадений</b> (вероятность, что две случайные буквы текста одинаковы) угадываем длину ключа, потом разбиваем текст на столбцы и каждый столбец ломаем как Цезаря.</div></li>
+    </ol>
+  </div>
+  <div class="card"><h3>Что показал наш эксперимент</h3><p class="muted small" style="margin:0 0 8px">Мы взяли 12 русских и 8 английских абзацев обычного связного текста (они составлены специально для проверки), зашифровали их с известным ключом и проверили, находит ли программа ключ. Доля успешных взломов:</p><div id="how-exp"></div><p class="small muted" id="how-exp-note"></p></div>
+  <div class="card"><h3>Короткая история</h3>
+    <ul class="small" style="margin:0;padding-left:20px;display:grid;gap:6px">
+      <li>Около <b>850 г.</b> арабский учёный аль-Кинди в Багдаде описал в трактате «О дешифровке криптографических сообщений» частотный анализ — первое известное описание взлома шифров.</li>
+      <li><b>1553 г.</b> Джованни Беллазо описал шифр, который позже ошибочно назвали шифром Виженера. Его считали «неразгаданным шифром» до 1863 г.</li>
+      <li><b>1863 г.</b> Фридрих Касиски первым опубликовал общий метод взлома шифра Виженера (Чарльз Бэббидж взломал его вариант ещё около 1854 г., но не публиковал).</li>
+      <li><b>1920-е гг.</b> Уильям Фридман предложил «индекс совпадений» — им мы угадываем длину ключа.</li>
+    </ul></div>
+  <div class="card"><h3>Ограничения</h3><ul class="small" style="margin:0;padding-left:20px;display:grid;gap:6px">
+      <li>Метод работает на достаточно длинных текстах обычного языка; на коротких фразах статистики мало, и ответ может быть неверным.</li>
+      <li>Современные шифры, которыми защищены мессенджеры и банки, устроены иначе и таким способом не взламываются. Цезарь и Виженер — учебные шифры.</li>
+      <li>Эксперимент проведён на небольшом наборе тестовых текстов, а не на большой библиотеке книг; на других текстах (стихи, сленг, много имён) цифры могут отличаться.</li>
+      <li>Эталонные частоты букв взяты из опубликованных таблиц (источники ниже); другая таблица даст немного другие оценки.</li>
+    </ul></div>
+  <div class="card src"><b>Источники.</b> Частоты русских букв: Википедия, статья «Russian letters» (по данным Stefan Trost Media, «Character Frequency: Russian»). Частоты английских букв: Википедия, «Letter frequency» (по Lewand, <i>Cryptological Mathematics</i>, 2000). Аль-Кинди: <a href="https://www.historyofinformation.com/detail.php?entryid=3605" target="_blank" rel="noopener">historyofinformation.com</a>. Шифр Виженера: <a href="https://en.wikipedia.org/wiki/Vigenere_cipher" target="_blank" rel="noopener">Википедия, Vigenère cipher</a>.</div>
+</section>
+
+</main><footer>Криптолаборатория · учебный проект · все вычисления выполняются в вашем браузере, текст никуда не отправляется</footer></div>
+
+<script>window.EXPERIMENT={"caesar": {"ru": [{"len": 5, "ok": 352, "tot": 768, "rate": 0.4583333333333333}, {"len": 10, "ok": 608, "tot": 768, "rate": 0.7916666666666666}, {"len": 15, "ok": 640, "tot": 768, "rate": 0.8333333333333334}, {"len": 20, "ok": 736, "tot": 768, "rate": 0.9583333333333334}, {"len": 30, "ok": 768, "tot": 768, "rate": 1}, {"len": 40, "ok": 768, "tot": 768, "rate": 1}, {"len": 60, "ok": 768, "tot": 768, "rate": 1}, {"len": 100, "ok": 768, "tot": 768, "rate": 1}, {"len": 200, "ok": 768, "tot": 768, "rate": 1}, {"len": 400, "ok": 480, "tot": 480, "rate": 1}], "en": [{"len": 5, "ok": 250, "tot": 400, "rate": 0.625}, {"len": 10, "ok": 350, "tot": 400, "rate": 0.875}, {"len": 15, "ok": 375, "tot": 400, "rate": 0.9375}, {"len": 20, "ok": 400, "tot": 400, "rate": 1}, {"len": 30, "ok": 400, "tot": 400, "rate": 1}, {"len": 40, "ok": 400, "tot": 400, "rate": 1}, {"len": 60, "ok": 400, "tot": 400, "rate": 1}, {"len": 100, "ok": 400, "tot": 400, "rate": 1}, {"len": 200, "ok": 400, "tot": 400, "rate": 1}, {"len": 400, "ok": 300, "tot": 300, "rate": 1}]}, "vigenere": {"ru": {"2": [{"len": 50, "ok": 20, "tot": 72, "rate": 0.2777777777777778, "lenRate": 0.2916666666666667, "letterAcc": 0.5780555555555555}, {"len": 100, "ok": 11, "tot": 72, "rate": 0.1527777777777778, "lenRate": 0.1388888888888889, "letterAcc": 0.5906944444444444}, {"len": 150, "ok": 17, "tot": 72, "rate": 0.2361111111111111, "lenRate": 0.2222222222222222, "letterAcc": 0.7214814814814815}, {"len": 200, "ok": 37, "tot": 72, "rate": 0.5138888888888888, "lenRate": 0.5138888888888888, "letterAcc": 0.8959027777777778}, {"len": 300, "ok": 60, "tot": 72, "rate": 0.8333333333333334, "lenRate": 0.8194444444444444, "letterAcc": 0.9822222222222222}, {"len": 400, "ok": 66, "tot": 66, "rate": 1, "lenRate": 0.9848484848484849, "letterAcc": 1}], "3": [{"len": 50, "ok": 15, "tot": 72, "rate": 0.20833333333333334, "lenRate": 0.2777777777777778, "letterAcc": 0.5327777777777778}, {"len": 100, "ok": 13, "tot": 72, "rate": 0.18055555555555555, "lenRate": 0.18055555555555555, "letterAcc": 0.6355555555555555}, {"len": 150, "ok": 15, "tot": 72, "rate": 0.20833333333333334, "lenRate": 0.20833333333333334, "letterAcc": 0.7777777777777778}, {"len": 200, "ok": 51, "tot": 72, "rate": 0.7083333333333334, "lenRate": 0.7083333333333334, "letterAcc": 0.9545833333333333}, {"len": 300, "ok": 66, "tot": 72, "rate": 0.9166666666666666, "lenRate": 0.9166666666666666, "letterAcc": 0.9861111111111112}, {"len": 400, "ok": 63, "tot": 66, "rate": 0.9545454545454546, "lenRate": 0.9545454545454546, "letterAcc": 0.9970454545454546}], "4": [{"len": 50, "ok": 10, "tot": 72, "rate": 0.1388888888888889, "lenRate": 0.3333333333333333, "letterAcc": 0.43583333333333335}, {"len": 100, "ok": 17, "tot": 72, "rate": 0.2361111111111111, "lenRate": 0.2777777777777778, "letterAcc": 0.5877777777777777}, {"len": 150, "ok": 34, "tot": 72, "rate": 0.4722222222222222, "lenRate": 0.4722222222222222, "letterAcc": 0.7947222222222222}, {"len": 200, "ok": 40, "tot": 72, "rate": 0.5555555555555556, "lenRate": 0.5555555555555556, "letterAcc": 0.9199305555555556}, {"len": 300, "ok": 51, "tot": 72, "rate": 0.7083333333333334, "lenRate": 0.7083333333333334, "letterAcc": 0.9575}, {"len": 400, "ok": 66, "tot": 66, "rate": 1, "lenRate": 1, "letterAcc": 1}], "5": [{"len": 50, "ok": 1, "tot": 72, "rate": 0.013888888888888888, "lenRate": 0.375, "letterAcc": 0.4036111111111111}, {"len": 100, "ok": 31, "tot": 72, "rate": 0.4305555555555556, "lenRate": 0.5, "letterAcc": 0.6890277777777778}, {"len": 150, "ok": 38, "tot": 72, "rate": 0.5277777777777778, "lenRate": 0.5694444444444444, "letterAcc": 0.8411111111111111}, {"len": 200, "ok": 57, "tot": 72, "rate": 0.7916666666666666, "lenRate": 0.7916666666666666, "letterAcc": 0.9539583333333334}, {"len": 300, "ok": 60, "tot": 72, "rate": 0.8333333333333334, "lenRate": 0.8333333333333334, "letterAcc": 0.9833333333333333}, {"len": 400, "ok": 66, "tot": 66, "rate": 1, "lenRate": 1, "letterAcc": 1}], "6": [{"len": 50, "ok": 4, "tot": 72, "rate": 0.05555555555555555, "lenRate": 0.375, "letterAcc": 0.3536111111111111}, {"len": 100, "ok": 5, "tot": 72, "rate": 0.06944444444444445, "lenRate": 0.2638888888888889, "letterAcc": 0.5288888888888889}, {"len": 150, "ok": 25, "tot": 72, "rate": 0.3472222222222222, "lenRate": 0.3888888888888889, "letterAcc": 0.7557407407407407}, {"len": 200, "ok": 42, "tot": 72, "rate": 0.5833333333333334, "lenRate": 0.625, "letterAcc": 0.8916666666666667}, {"len": 300, "ok": 66, "tot": 72, "rate": 0.9166666666666666, "lenRate": 0.9166666666666666, "letterAcc": 0.9905555555555555}, {"len": 400, "ok": 66, "tot": 66, "rate": 1, "lenRate": 1, "letterAcc": 1}], "8": [{"len": 50, "ok": 0, "tot": 72, "rate": 0, "lenRate": 0.4583333333333333, "letterAcc": 0.3047222222222222}, {"len": 100, "ok": 14, "tot": 72, "rate": 0.19444444444444445, "lenRate": 0.4861111111111111, "letterAcc": 0.5486111111111112}, {"len": 150, "ok": 41, "tot": 72, "rate": 0.5694444444444444, "lenRate": 0.75, "letterAcc": 0.8518518518518519}, {"len": 200, "ok": 55, "tot": 72, "rate": 0.7638888888888888, "lenRate": 0.8472222222222222, "letterAcc": 0.9498611111111112}, {"len": 300, "ok": 62, "tot": 72, "rate": 0.8611111111111112, "lenRate": 0.9027777777777778, "letterAcc": 0.9756944444444444}, {"len": 400, "ok": 66, "tot": 66, "rate": 1, "lenRate": 1, "letterAcc": 1}]}, "en": {"2": [{"len": 50, "ok": 17, "tot": 48, "rate": 0.3541666666666667, "lenRate": 0.3333333333333333, "letterAcc": 0.6720833333333334}, {"len": 100, "ok": 11, "tot": 48, "rate": 0.22916666666666666, "lenRate": 0.22916666666666666, "letterAcc": 0.649375}, {"len": 150, "ok": 32, "tot": 48, "rate": 0.6666666666666666, "lenRate": 0.6458333333333334, "letterAcc": 0.9093055555555556}, {"len": 200, "ok": 39, "tot": 48, "rate": 0.8125, "lenRate": 0.7291666666666666, "letterAcc": 0.9678125}, {"len": 300, "ok": 47, "tot": 48, "rate": 0.9791666666666666, "lenRate": 0.9166666666666666, "letterAcc": 0.99875}, {"len": 400, "ok": 45, "tot": 45, "rate": 1, "lenRate": 0.9555555555555556, "letterAcc": 1}], "3": [{"len": 50, "ok": 18, "tot": 48, "rate": 0.375, "lenRate": 0.4375, "letterAcc": 0.7129166666666666}, {"len": 100, "ok": 18, "tot": 48, "rate": 0.375, "lenRate": 0.375, "letterAcc": 0.70875}, {"len": 150, "ok": 31, "tot": 48, "rate": 0.6458333333333334, "lenRate": 0.6458333333333334, "letterAcc": 0.8891666666666667}, {"len": 200, "ok": 45, "tot": 48, "rate": 0.9375, "lenRate": 0.9375, "letterAcc": 0.9959375}, {"len": 300, "ok": 48, "tot": 48, "rate": 1, "lenRate": 1, "letterAcc": 1}, {"len": 400, "ok": 45, "tot": 45, "rate": 1, "lenRate": 1, "letterAcc": 1}], "4": [{"len": 50, "ok": 15, "tot": 48, "rate": 0.3125, "lenRate": 0.4583333333333333, "letterAcc": 0.5904166666666667}, {"len": 100, "ok": 17, "tot": 48, "rate": 0.3541666666666667, "lenRate": 0.3541666666666667, "letterAcc": 0.7275}, {"len": 150, "ok": 30, "tot": 48, "rate": 0.625, "lenRate": 0.625, "letterAcc": 0.8770833333333333}, {"len": 200, "ok": 41, "tot": 48, "rate": 0.8541666666666666, "lenRate": 0.8541666666666666, "letterAcc": 0.9677083333333333}, {"len": 300, "ok": 46, "tot": 48, "rate": 0.9583333333333334, "lenRate": 0.9583333333333334, "letterAcc": 0.9895833333333334}, {"len": 400, "ok": 45, "tot": 45, "rate": 1, "lenRate": 1, "letterAcc": 1}], "5": [{"len": 50, "ok": 2, "tot": 48, "rate": 0.041666666666666664, "lenRate": 0.4166666666666667, "letterAcc": 0.48625}, {"len": 100, "ok": 8, "tot": 48, "rate": 0.16666666666666666, "lenRate": 0.2916666666666667, "letterAcc": 0.6591666666666667}, {"len": 150, "ok": 27, "tot": 48, "rate": 0.5625, "lenRate": 0.5625, "letterAcc": 0.8825}, {"len": 200, "ok": 36, "tot": 48, "rate": 0.75, "lenRate": 0.75, "letterAcc": 0.9628125}, {"len": 300, "ok": 48, "tot": 48, "rate": 1, "lenRate": 1, "letterAcc": 1}, {"len": 400, "ok": 45, "tot": 45, "rate": 1, "lenRate": 1, "letterAcc": 1}], "6": [{"len": 50, "ok": 3, "tot": 48, "rate": 0.0625, "lenRate": 0.6458333333333334, "letterAcc": 0.5395833333333333}, {"len": 100, "ok": 21, "tot": 48, "rate": 0.4375, "lenRate": 0.5, "letterAcc": 0.683125}, {"len": 150, "ok": 35, "tot": 48, "rate": 0.7291666666666666, "lenRate": 0.7291666666666666, "letterAcc": 0.9243055555555556}, {"len": 200, "ok": 45, "tot": 48, "rate": 0.9375, "lenRate": 0.9375, "letterAcc": 0.995}, {"len": 300, "ok": 46, "tot": 48, "rate": 0.9583333333333334, "lenRate": 0.9583333333333334, "letterAcc": 0.9861111111111112}, {"len": 400, "ok": 45, "tot": 45, "rate": 1, "lenRate": 1, "letterAcc": 1}], "8": [{"len": 50, "ok": 0, "tot": 48, "rate": 0, "lenRate": 0.6666666666666666, "letterAcc": 0.43875}, {"len": 100, "ok": 19, "tot": 48, "rate": 0.3958333333333333, "lenRate": 0.5625, "letterAcc": 0.7089583333333334}, {"len": 150, "ok": 36, "tot": 48, "rate": 0.75, "lenRate": 0.8541666666666666, "letterAcc": 0.9305555555555556}, {"len": 200, "ok": 41, "tot": 48, "rate": 0.8541666666666666, "lenRate": 0.9166666666666666, "letterAcc": 0.9692708333333333}, {"len": 300, "ok": 48, "tot": 48, "rate": 1, "lenRate": 1, "letterAcc": 1}, {"len": 400, "ok": 45, "tot": 45, "rate": 1, "lenRate": 1, "letterAcc": 1}]}}};window.SAMPLES={"ru": {"c": "Библиотека в нашем городе открылась почти двести лет назад, и с тех пор в ней накопилось столько книг, что их пришлось разместить в трёх зданиях. В читальном зале до сих пор пахнет деревом и старой бумагой, а за длинными столами сидят студенты, пенсионеры и школьники.", "v": "Утром в школьном дворе было непривычно тихо. Снег выпал ночью, и теперь белое одеяло скрывало и лужи, и ступени, и старый велосипед, который кто-то забыл у забора ещё осенью. Первые ученики входили в ворота осторожно, словно боялись нарушить эту тишину, но уже через минуту раздался смех, и в воздухе пролетел первый снежок. Дежурный учитель только улыбнулся и поправил шарф: он хорошо помнил, как сам когда-то мечтал о таком утре, когда уроки можно было отложить хотя бы на несколько минут. Звонок прозвенел позже обычного, и никто не стал возражать против этого маленького подарка от зимы."}, "en": {"c": "Every living cell contains a set of instructions called DNA, which tells it how to grow, work and divide. These instructions are written in a code of only four chemical letters, yet the combinations are so numerous that they describe everything from the colour of your eyes to the way your body fights infection.", "v": "The old library at the end of our street has one rule that everyone follows without being told: silence. When you step inside, the noise of the traffic fades, and you can hear only the soft rustle of pages and the occasional creak of a wooden chair. The librarian, a tall woman with silver hair, knows every regular visitor by name and remembers what each of them likes to read. She often leaves a book on the corner of the desk, saying nothing, and somehow it always turns out to be exactly the story a person needed that week. Many students say that studying there feels easier than at home, and perhaps this is simply because the building itself seems to remind you why you came."}};</script>
+<script>/* ============================================================
+   Криптолаборатория — ядро: шифры Цезаря и Виженера и их автоматический взлом.
+   Здесь нет ничего про интерфейс: только функции, которые принимают текст и возвращают результат.
+   Эти же функции использует и страница, и скрипт-эксперимент (так мы проверяем именно тот код, что работает на странице).
+   ============================================================ */
+(function (root) {
+  'use strict';
+
+  /* ---------- Алфавиты и частоты букв (в процентах) ----------
+     Русский: статья «Russian letters» (Википедия) по данным Stefan Trost Media, «Character Frequency: Russian»
+              (корпус литературных текстов, ≈1,09 млн знаков).
+     Английский: таблица Роберта Леванда (Lewand, «Cryptological Mathematics», 2000), колонка «Texts». */
+  const LANGS = {
+    ru: {
+      id: 'ru', name: 'Русский', alphabet: 'абвгдеёжзийклмнопрстуфхцчшщъыьэюя',
+      freq: { 'о': 11.07, 'е': 8.50, 'а': 7.50, 'и': 7.09, 'н': 6.70, 'т': 5.97, 'с': 4.97, 'л': 4.96, 'в': 4.33, 'р': 4.33, 'к': 3.30, 'м': 3.10, 'д': 3.09, 'п': 2.47, 'ы': 2.36, 'у': 2.22, 'б': 2.01, 'я': 1.96, 'ь': 1.84, 'г': 1.72, 'з': 1.48, 'ч': 1.40, 'й': 1.21, 'ж': 1.01, 'х': 0.95, 'ш': 0.72, 'ю': 0.47, 'ц': 0.39, 'э': 0.36, 'щ': 0.30, 'ф': 0.21, 'ё': 0.20, 'ъ': 0.02 },
+    },
+    en: {
+      id: 'en', name: 'English', alphabet: 'abcdefghijklmnopqrstuvwxyz',
+      freq: { a: 8.2, b: 1.5, c: 2.8, d: 4.3, e: 12.7, f: 2.2, g: 2.0, h: 6.1, i: 7.0, j: 0.16, k: 0.77, l: 4.0, m: 2.4, n: 6.7, o: 7.5, p: 1.9, q: 0.12, r: 6.0, s: 6.3, t: 9.1, u: 2.8, v: 0.98, w: 2.4, x: 0.15, y: 2.0, z: 0.074 },
+    },
+  };
+
+  /* Подготовка языка: вероятности каждой буквы, их логарифмы, «индекс совпадений» обычного текста. */
+  Object.values(LANGS).forEach(L => {
+    L.n = L.alphabet.length;
+    L.idx = new Map([...L.alphabet].map((ch, i) => [ch, i]));
+    const raw = [...L.alphabet].map(ch => L.freq[ch]);
+    const sum = raw.reduce((a, b) => a + b, 0);
+    L.p = raw.map(v => v / sum);                                   // доля каждой буквы в обычном тексте (сумма = 1)
+    L.logp = L.p.map(v => Math.log(Math.max(v, 0.0005)));          // ln(доля), с «полом», чтобы редкие буквы не давали −∞
+    L.icText = L.p.reduce((a, v) => a + v * v, 0);                 // индекс совпадений обычного текста
+    L.icRandom = 1 / L.n;                                          // у случайной «каши» из букв
+  });
+
+  /* ---------- Работа с буквами ---------- */
+  const mod = (a, n) => ((a % n) + n) % n;
+
+  /** Индексы букв текста в алфавите (всё остальное — пробелы, цифры, знаки — пропускаем). */
+  function letterIdx(text, L) {
+    const out = [];
+    for (const ch of String(text)) { const i = L.idx.get(ch.toLowerCase()); if (i !== undefined) out.push(i); }
+    return out;
+  }
+  /** Сколько раз встречается каждая буква. */
+  function counts(idxArr, L) { const c = new Array(L.n).fill(0); idxArr.forEach(i => c[i]++); return c; }
+
+  /** Заменяет букву на букву со сдвигом; регистр сохраняем, не-буквы не трогаем. */
+  function mapLetters(text, L, shiftAt) {
+    let k = 0, out = '';
+    for (const ch of String(text)) {
+      const low = ch.toLowerCase(), i = L.idx.get(low);
+      if (i === undefined) { out += ch; continue; }
+      const nc = L.alphabet[mod(i + shiftAt(k++), L.n)];
+      out += ch !== low ? nc.toUpperCase() : nc;
+    }
+    return out;
+  }
+
+  /* ---------- Шифры ---------- */
+  /** Цезарь: каждая буква сдвигается по алфавиту на k позиций (dir = 1 шифруем, −1 расшифровываем). */
+  function caesar(text, L, k, dir = 1) { return mapLetters(text, L, () => dir * k); }
+
+  /** Ключ → список сдвигов (буквы ключа → их номера). Не-буквы в ключе игнорируются. */
+  function keyShifts(key, L) { return letterIdx(key, L); }
+  /** Виженер: сдвиг каждой буквы задаёт своя буква ключа; ключ повторяется по кругу. */
+  function vigenere(text, L, key, dir = 1) {
+    const ks = keyShifts(key, L);
+    if (!ks.length) throw new Error('Ключ должен содержать хотя бы одну букву выбранного алфавита');
+    return mapLetters(text, L, j => dir * ks[j % ks.length]);
+  }
+
+  /* ---------- Оценка «похоже ли на настоящий язык» ---------- */
+  /** Правдоподобие: сумма ln(доля буквы) по всем буквам текста. Чем больше (ближе к 0), тем текст больше похож на язык.
+      Если расшифровывать сдвигом k, то i-я буква открытого текста — это (i+k)-я буква шифртекста. */
+  function score(c, L, k) { let s = 0; for (let i = 0; i < L.n; i++) s += c[(i + k) % L.n] * L.logp[i]; return s; }
+
+  /** Индекс совпадений: вероятность, что две случайно выбранные буквы текста одинаковы. */
+  function ic(c) {
+    const n = c.reduce((a, b) => a + b, 0);
+    if (n < 2) return 0;
+    return c.reduce((a, v) => a + v * (v - 1), 0) / (n * (n - 1));
+  }
+
+  /* ---------- Взлом Цезаря ---------- */
+  function breakCaesar(text, L) {
+    const idxArr = letterIdx(text, L), c = counts(idxArr, L), n = idxArr.length;
+    const ranking = [];
+    for (let k = 0; k < L.n; k++) ranking.push({ k, score: score(c, L, k) });
+    ranking.sort((a, b) => b.score - a.score);
+    const best = ranking[0], second = ranking[1];
+    return { kind: 'caesar', n, counts: c, shift: best.k, ranking, gap: n ? best.score - second.score : 0, plaintext: caesar(text, L, best.k, -1) };
+  }
+
+  /* ---------- Взлом Виженера ---------- */
+  /** Средний индекс совпадений по «столбцам» для каждой длины ключа m = 1…maxLen. */
+  function keyLengthScores(idxArr, L, maxLen) {
+    const out = [];
+    for (let m = 1; m <= maxLen; m++) {
+      let tot = 0, w = 0;
+      for (let j = 0; j < m; j++) {
+        const col = idxArr.filter((_, t) => t % m === j), cc = counts(col, L);
+        if (col.length > 1) { tot += ic(cc) * col.length; w += col.length; }
+      }
+      out.push({ m, ic: w ? tot / w : 0 });
+    }
+    return out;
+  }
+  /** Длина ключа: самая маленькая из тех, у которых индекс совпадений почти не хуже лучшего (кратные длины тоже хороши). */
+  function guessKeyLength(scores) {
+    const best = Math.max(...scores.map(s => s.ic));
+    const near = scores.find(s => s.ic >= 0.9 * best);
+    return near ? near.m : 1;
+  }
+  /** Если ключ — это повтор более короткого («кликкликклик» → «клик»), укорачиваем. */
+  function shrinkKey(shifts) {
+    const m = shifts.length;
+    for (let d = 1; d <= m / 2; d++) if (m % d === 0 && shifts.every((v, i) => v === shifts[i % d])) return shifts.slice(0, d);
+    return shifts;
+  }
+  function breakVigenere(text, L, opts = {}) {
+    const idxArr = letterIdx(text, L), n = idxArr.length;
+    const maxLen = Math.max(1, Math.min(opts.maxLen || 20, Math.floor(n / 5)));
+    const lengths = keyLengthScores(idxArr, L, maxLen);
+    const m = opts.keyLen || guessKeyLength(lengths);
+    let shifts = [];
+    for (let j = 0; j < m; j++) {
+      const col = idxArr.filter((_, t) => t % m === j), cc = counts(col, L);
+      let bk = 0, bs = -Infinity;
+      for (let k = 0; k < L.n; k++) { const s = score(cc, L, k); if (s > bs) { bs = s; bk = k; } }
+      shifts.push(bk);
+    }
+    if (!opts.keyLen) shifts = shrinkKey(shifts);
+    const key = shifts.map(k => L.alphabet[k]).join('');
+    return { kind: 'vigenere', n, lengths, keyLen: shifts.length, shifts, key, plaintext: vigenere(text, L, key, -1) };
+  }
+
+  /* ---------- Какой шифр перед нами? ----------
+     У Цезаря буквы «переставлены», но частоты остались прежними → индекс совпадений как у языка.
+     У Виженера частоты «размазаны» → индекс ближе к случайному. Граница лежит на 60% пути от «случайного» к «языковому»
+     (число 0,6 выбрано по эксперименту: так реже всего путаются оба шифра). */
+  const BORDER_SHARE = 0.6;
+  function detectKind(text, L) {
+    const idxArr = letterIdx(text, L), v = ic(counts(idxArr, L));
+    const border = L.icRandom + BORDER_SHARE * (L.icText - L.icRandom);
+    return { ic: v, border, kind: v >= border ? 'caesar' : 'vigenere', n: idxArr.length };
+  }
+  function autoBreak(text, L) {
+    const d = detectKind(text, L);
+    const r = d.kind === 'caesar' ? breakCaesar(text, L) : breakVigenere(text, L);
+    r.detect = d; return r;
+  }
+
+  const api = { LANGS, letterIdx, counts, caesar, vigenere, keyShifts, score, ic, breakCaesar, breakVigenere, keyLengthScores, guessKeyLength, detectKind, autoBreak, mod };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.CryptoLab = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>/* ============================================================
+   Криптолаборатория — интерфейс. Вся «математика» лежит в lib.js (CryptoLab); здесь только экран.
+   Пользовательский текст всегда вставляется через textContent — никакого HTML из чужих символов.
+   ============================================================ */
+(function () {
+  'use strict';
+  const C = window.CryptoLab, EXP = window.EXPERIMENT, SAMPLES = window.SAMPLES;
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const st = { lang: 'ru' };
+  const L = () => C.LANGS[st.lang];
+  const f3 = v => v.toFixed(3).replace('.', ','), f1 = v => v.toFixed(1).replace('.', ',');
+  const DEF = { ru: { text: 'Привет, мир! Это моя первая шифровка.', key: 'ключ', shift: 3, ex: 7, exKey: 'ключ' }, en: { text: 'Hello, world! This is my first secret message.', key: 'lemon', shift: 3, ex: 3, exKey: 'lemon' } };
+
+  function h(tag, attrs, ...kids) {
+    const e = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) { if (k === 'class') e.className = v; else if (k === 'text') e.textContent = v; else e.setAttribute(k, v); }
+    kids.flat().forEach(c => { if (c != null) e.append(c.nodeType ? c : document.createTextNode(c)); });
+    return e;
+  }
+  function svg(name, attrs, text) {
+    const e = document.createElementNS('http://www.w3.org/2000/svg', name);
+    for (const [k, v] of Object.entries(attrs || {})) e.setAttribute(k, v);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  const note = (cls, text) => h('div', { class: 'note ' + cls, role: 'note', text });
+  const seg = (root, onChange) => {
+    root.addEventListener('click', e => {
+      const b = e.target.closest('button'); if (!b) return;
+      $$('button', root).forEach(x => x.setAttribute('aria-pressed', String(x === b))); onChange(b.dataset.v);
+    });
+    return () => $('button[aria-pressed=true]', root).dataset.v;
+  };
+  const setSeg = (root, v) => $$('button', root).forEach(x => x.setAttribute('aria-pressed', String(x.dataset.v === v)));
+
+  /* ---------- Порог надёжности — из нашего эксперимента ---------- */
+  function thrCaesar(id) { const r = EXP.caesar[id].find(x => x.rate >= 0.95); return r ? r.len : null; }
+  function pooledV(id, len) { let ok = 0, tot = 0; Object.values(EXP.vigenere[id]).forEach(a => { const r = a.find(x => x.len === len); if (r) { ok += r.ok; tot += r.tot; } }); return tot ? ok / tot : null; }
+  function thrVig(id) { const lens = EXP.vigenere[id][Object.keys(EXP.vigenere[id])[0]].map(x => x.len); for (const len of lens) { const p = pooledV(id, len); if (p !== null && p >= 0.9) return len; } return null; }
+
+  /* ---------- Вкладки ---------- */
+  function showTab(id) {
+    $$('[data-tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === id)));
+    $$('.panel').forEach(p => { p.hidden = p.id !== 'p-' + id; });
+    try { history.replaceState(null, '', '#' + id); } catch (e) { /* ничего */ }
+  }
+  $$('[data-tab]').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
+
+  /* ---------- Вкладка 1: шифровать ---------- */
+  const encIn = $('#enc-in'), encOut = $('#enc-out'), encShift = $('#enc-shift'), encKey = $('#enc-key');
+  const getCipher = seg($('#enc-cipher'), () => renderEnc()), getMode = seg($('#enc-mode'), () => renderEnc());
+
+  function renderEnc() {
+    const l = L(), cipher = getCipher(), dir = +getMode(), text = encIn.value;
+    $('#enc-caesar').hidden = cipher !== 'caesar'; $('#enc-vig').hidden = cipher !== 'vigenere';
+    $('#enc-shift-v').textContent = encShift.value;
+    const viz = $('#enc-viz'); viz.textContent = '';
+    let res = '';
+    if (cipher === 'caesar') {
+      const k = +encShift.value; res = C.caesar(text, l, k, dir);
+      $('#viz-title').textContent = 'Таблица замены (сдвиг ' + k + ')';
+      const used = new Set(C.letterIdx(text, l));
+      const row = (lab, cells) => h('div', { class: 'r' }, h('span', { class: 'lab', text: lab }), cells);
+      const top = [], bot = [];
+      for (let i = 0; i < l.n; i++) { top.push(h('span', { class: 'c b' + (used.has(i) ? ' hl' : ''), text: l.alphabet[i] })); bot.push(h('span', { class: 'c' + (used.has(i) ? ' hl' : ''), text: l.alphabet[C.mod(i + dir * k, l.n)] })); }
+      viz.append(row(dir === 1 ? 'Было' : 'Шифр', top), row(dir === 1 ? 'Станет' : 'Текст', bot),
+        h('p', { class: 'small muted', text: 'Каждая буква верхней строки заменяется буквой под ней. Тёмным выделены буквы, которые есть в твоём тексте.' }));
+    } else {
+      const ks = C.keyShifts(encKey.value, l);
+      $('#viz-title').textContent = 'Как ключ «' + encKey.value.trim() + '» двигает буквы';
+      if (!ks.length) { res = ''; viz.append(note('warn', 'Введи ключ: хотя бы одну букву выбранного языка.')); }
+      else {
+        res = C.vigenere(text, l, encKey.value, dir);
+        const letters = C.letterIdx(text, l).slice(0, 20);
+        const r1 = [], r2 = [], r3 = [], r4 = [];
+        letters.forEach((i, j) => { const s = ks[j % ks.length]; r1.push(h('span', { class: 'c b', text: l.alphabet[i] })); r2.push(h('span', { class: 'c', text: l.alphabet[s] })); r3.push(h('span', { class: 'c', text: String(s) })); r4.push(h('span', { class: 'c hl', text: l.alphabet[C.mod(i + dir * s, l.n)] })); });
+        const row = (lab, cells) => h('div', { class: 'r' }, h('span', { class: 'lab', text: lab }), cells);
+        viz.append(row(dir === 1 ? 'Было' : 'Шифр', r1), row('Ключ', r2), row('Сдвиг', r3), row(dir === 1 ? 'Станет' : 'Текст', r4),
+          h('p', { class: 'small muted', text: 'Ключ повторяется по кругу: каждая буква текста сдвигается на номер своей буквы ключа (показаны первые 20 букв).' }));
+      }
+    }
+    encOut.value = res;
+  }
+  [encIn, encShift, encKey].forEach(e => e.addEventListener('input', renderEnc));
+  async function copyText(text, msgEl) {
+    try { await navigator.clipboard.writeText(text); msgEl.textContent = 'Скопировано'; }
+    catch (e) { encOut.select(); msgEl.textContent = 'Выделено — нажми Ctrl+C'; }
+    setTimeout(() => { msgEl.textContent = ''; }, 2500);
+  }
+  $('#enc-copy').addEventListener('click', () => copyText(encOut.value, $('#enc-msg')));
+  $('#enc-send').addEventListener('click', () => { $('#brk-in').value = encOut.value; showTab('brk'); setSeg($('#brk-kind'), 'auto'); runBreak(); });
+
+  /* ---------- Диаграммы ---------- */
+  function freqChart(counts, shift, l) {
+    const n = l.n, total = counts.reduce((a, b) => a + b, 0) || 1;
+    const obs = [], exp = l.p.map(v => v * 100);
+    for (let i = 0; i < n; i++) obs.push(counts[(i + shift) % n] / total * 100);
+    const top = Math.ceil(Math.max(...obs, ...exp, 1) / 2) * 2;
+    const W = 720, H = 240, left = 34, bot = 26, up = 10, bw = (W - left - 6) / n, ph = H - bot - up;
+    const s = svg('svg', { class: 'chart', viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Частоты букв: расшифрованный текст и обычный язык' });
+    [0, 0.5, 1].forEach(t => { const y = up + ph * (1 - t); s.append(svg('line', { x1: left, x2: W - 4, y1: y, y2: y, stroke: '#D7E3E6', 'stroke-width': 1 }), svg('text', { x: left - 6, y: y + 4, 'text-anchor': 'end', 'font-size': 11, fill: '#6B7280' }, f1(top * t))); });
+    for (let i = 0; i < n; i++) {
+      const x = left + i * bw, he = exp[i] / top * ph, ho = obs[i] / top * ph;
+      s.append(svg('rect', { x: x + bw * 0.08, y: up + ph - he, width: bw * 0.4, height: Math.max(he, 0), fill: '#9AD6CF', rx: 2 }));
+      s.append(svg('rect', { x: x + bw * 0.5, y: up + ph - ho, width: bw * 0.4, height: Math.max(ho, 0), fill: '#028090', rx: 2 }));
+      s.append(svg('text', { x: x + bw / 2, y: H - 8, 'text-anchor': 'middle', 'font-size': 12.5, 'font-weight': 700, fill: '#1F2937' }, l.alphabet[i]));
+    }
+    return s;
+  }
+  function icChart(lengths, chosen, l) {
+    const W = 720, H = 190, left = 44, bot = 26, up = 10, ph = H - bot - up, bw = (W - left - 6) / lengths.length;
+    const top = Math.max(l.icText * 1.2, ...lengths.map(x => x.ic));
+    const y = v => up + ph * (1 - v / top);
+    const s = svg('svg', { class: 'chart', viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': 'Индекс совпадений для разной длины ключа' });
+    s.append(svg('line', { x1: left, x2: W - 4, y1: y(0), y2: y(0), stroke: '#D7E3E6' }));
+    [[l.icText, '#047857', 'обычный текст'], [l.icRandom, '#6B7280', 'случайные буквы']].forEach(([v, c, lab]) => {
+      s.append(svg('line', { x1: left, x2: W - 4, y1: y(v), y2: y(v), stroke: c, 'stroke-dasharray': '5 4', 'stroke-width': 1.5 }), svg('text', { x: W - 6, y: y(v) - 4, 'text-anchor': 'end', 'font-size': 11.5, fill: c }, lab + ' ' + f3(v)));
+    });
+    lengths.forEach((r, i) => {
+      const x = left + i * bw, hh = r.ic / top * ph;
+      s.append(svg('rect', { x: x + bw * 0.15, y: up + ph - hh, width: bw * 0.7, height: hh, fill: r.m === chosen ? '#028090' : '#9AD6CF', rx: 3 }));
+      s.append(svg('text', { x: x + bw / 2, y: H - 8, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': r.m === chosen ? 700 : 400, fill: '#1F2937' }, String(r.m)));
+    });
+    s.append(svg('text', { x: 4, y: up + 10, 'font-size': 11, fill: '#6B7280' }, 'ИС'));
+    return s;
+  }
+
+  /* ---------- Вкладка 2: взлом ---------- */
+  const getKind = seg($('#brk-kind'), () => { });
+  const sampleOf = kind => { const l = st.lang; return kind === 'c' ? C.caesar(SAMPLES[l].c, L(), DEF[l].ex) : C.vigenere(SAMPLES[l].v, L(), DEF[l].exKey); };
+  $('#ex-c').addEventListener('click', () => { $('#brk-in').value = sampleOf('c'); setSeg($('#brk-kind'), 'auto'); runBreak(); });
+  $('#ex-v').addEventListener('click', () => { $('#brk-in').value = sampleOf('v'); setSeg($('#brk-kind'), 'auto'); runBreak(); });
+  $('#brk-go').addEventListener('click', () => runBreak());
+
+  function runBreak(forceKind, keyLen) {
+    const l = L(), text = $('#brk-in').value, out = $('#brk-out'); out.textContent = '';
+    const n = C.letterIdx(text, l).length;
+    if (n < 2) { out.append(note('warn', 'Вставь шифртекст: нужно хотя бы две буквы выбранного языка (сейчас — «' + l.name + '»). Или нажми «Пример».')); return; }
+    const det = C.detectKind(text, l), chosen = forceKind || getKind();
+    const kind = chosen === 'auto' ? det.kind : chosen;
+    const kindName = k => k === 'caesar' ? 'Цезаря' : 'Виженера';
+    // 1. что говорит индекс совпадений
+    const d = h('div', { class: 'card' }, h('h3', { text: '1. Какой это шифр?' }),
+      h('p', {}, 'Индекс совпадений шифртекста: ', h('b', { text: f3(det.ic) }), '. У обычного текста он около ', f3(l.icText), ', у случайных букв около ', f3(l.icRandom), '. Граница — ', f3(det.border), '.'),
+      h('p', { class: 'muted small' }, det.kind === 'caesar' ? 'Значение высокое: буквы лишь переставлены, а частоты сохранились. Это похоже на шифр Цезаря (один сдвиг на весь текст).' : 'Значение низкое: частоты «размазаны» — так бывает, когда разные буквы сдвигаются по-разному. Это похоже на шифр Виженера (ключ-слово).'));
+    if (chosen !== 'auto' && kind !== det.kind) d.append(note('warn', 'Ты выбрал шифр ' + kindName(kind) + ', хотя индекс совпадений больше похож на шифр ' + kindName(det.kind) + '. Если результат — «каша», попробуй другой вариант.'));
+    out.append(d);
+    // 2. сам взлом
+    if (kind === 'caesar') renderCaesar(out, text, l, n); else renderVig(out, text, l, n, keyLen);
+  }
+
+  function renderCaesar(out, text, l, n) {
+    const r = C.breakCaesar(text, l), thr = thrCaesar(l.id);
+    const card = h('div', { class: 'card' }, h('h3', { text: '2. Взлом шифра Цезаря' }),
+      h('p', {}, 'Найденный сдвиг: ', h('span', { class: 'big', text: String(r.shift) }), h('span', { class: 'muted', text: '  (расшифровка = сдвиг на −' + r.shift + ')' })));
+    if (thr && n < thr) card.append(note('warn', 'Текст короткий: в нашем эксперименте от ' + thr + ' букв сдвиг находился верно более чем в 95% случаев, а у тебя — ' + n + '. Проверь соседние варианты в таблице ниже.'));
+    else card.append(note('ok', 'Длина текста (' + n + ' букв) достаточная: в нашем эксперименте при такой длине сдвиг находился верно в ≥ 95% случаев.'));
+    const plain = h('textarea', { class: 'out', readonly: '', 'aria-label': 'Расшифрованный текст' }); plain.value = r.plaintext; card.append(h('label', { class: 'f', text: 'Расшифрованный текст' }), plain);
+    out.append(card);
+    // ручной подбор + диаграмма
+    const man = h('div', { class: 'card' }, h('h3', { text: '3. Почему этот сдвиг лучший: сравни частоты букв' }),
+      h('p', { class: 'muted small', text: 'Тёмные столбики — частоты букв в расшифрованном тексте при выбранном сдвиге, светлые — как должно быть в обычном языке. Подвигай ползунок: при правильном сдвиге столбики совпадают.' }));
+    const lab = h('label', { class: 'f', for: 'man-shift' }, 'Сдвиг: ', h('span', { id: 'man-v', class: 'mono' }));
+    const rng = h('input', { type: 'range', id: 'man-shift', min: '0', max: String(l.n - 1), value: String(r.shift), style: 'width:100%' });
+    const chartBox = h('div'), info = h('p', { class: 'small', 'aria-live': 'polite' }), prev = h('div', { class: 'mono small', style: 'overflow-wrap:anywhere;background:#F2F8F9;border-radius:10px;padding:8px 10px' });
+    const legend = h('div', { class: 'legend' }, h('span', {}, h('i', { style: 'background:#028090' }), 'в расшифрованном тексте'), h('span', {}, h('i', { style: 'background:#9AD6CF' }), 'в обычном языке'));
+    const draw = () => {
+      const k = +rng.value; $('#man-v', man).textContent = k; chartBox.textContent = ''; chartBox.append(freqChart(r.counts, k, l));
+      const sc = C.score(r.counts, l, k), best = r.ranking[0].score;
+      info.textContent = k === r.shift ? 'Это сдвиг, который выбрала программа: у него самая высокая оценка похожести на язык.' : 'Оценка похожести на язык хуже, чем у лучшего сдвига (' + r.shift + ') на ' + f1(best - sc) + '.';
+      const pt = C.caesar(text, l, k, -1); prev.textContent = pt.length > 160 ? pt.slice(0, 160) + '…' : pt;
+    };
+    rng.addEventListener('input', draw);
+    man.append(lab, rng, legend, chartBox, info, prev); out.append(man); draw();
+    // таблица лучших кандидатов
+    const rows = r.ranking.slice(0, 5).map((c, i) => h('tr', { class: i === 0 ? 'sel' : '' }, h('td', { text: String(c.k) }), h('td', { text: f1(c.score - r.ranking[0].score) }), h('td', { class: 'mono', text: (C.caesar(text, l, c.k, -1)).slice(0, 44) + '…' })));
+    out.append(h('div', { class: 'card' }, h('h3', { text: '4. Пять самых правдоподобных сдвигов' }), h('div', { class: 'scroll' }, h('table', { class: 't' }, h('thead', {}, h('tr', {}, h('th', { text: 'Сдвиг' }), h('th', { text: 'Оценка (0 — лучшая)' }), h('th', { text: 'Начало текста' }))), h('tbody', {}, rows))), h('p', { class: 'small muted', text: 'Оценка — сумма натуральных логарифмов долей букв: чем она ближе к лучшей, тем сложнее выбрать между вариантами.' })));
+  }
+
+  function renderVig(out, text, l, n, keyLen) {
+    const r = C.breakVigenere(text, l, keyLen ? { keyLen } : {}), thr = thrVig(l.id);
+    const card = h('div', { class: 'card' }, h('h3', { text: '2. Взлом шифра Виженера' }),
+      h('p', {}, 'Длина ключа: ', h('span', { class: 'big', text: String(r.keyLen) }), '   Ключ: ', h('span', { class: 'big mono', text: r.key })));
+    if (n < 40) card.append(note('warn', 'Слишком мало букв (' + n + ') для Виженера: статистики не хватает даже на оценку длины ключа.'));
+    else if (thr && n < thr) card.append(note('warn', 'Текст короткий для Виженера: в нашем эксперименте ключ находился надёжно (≥ 90% случаев) от ' + thr + ' букв, а у тебя — ' + n + '. Результат может быть неверным; попробуй другие длины ключа.'));
+    else card.append(note('ok', 'Длина текста (' + n + ' букв) достаточная: в нашем эксперименте при такой длине ключ находился верно в ≥ 90% случаев.'));
+    const sel = h('select', { id: 'vig-len', 'aria-label': 'Длина ключа' });
+    r.lengths.forEach(x => sel.append(h('option', { value: String(x.m), text: x.m + (x.m === r.keyLen ? ' (выбрана)' : '') })));
+    sel.value = String(r.keyLen);
+    sel.addEventListener('change', () => runBreak('vigenere', +sel.value));
+    card.append(h('label', { class: 'f', for: 'vig-len', text: 'Если результат — «каша», попробуй другую длину ключа:' }), h('div', { style: 'max-width:220px' }, sel));
+    const plain = h('textarea', { class: 'out', readonly: '', 'aria-label': 'Расшифрованный текст' }); plain.value = r.plaintext; card.append(h('label', { class: 'f', text: 'Расшифрованный текст' }), plain);
+    out.append(card);
+    const g = h('div', { class: 'card' }, h('h3', { text: '3. Как угадали длину ключа' }),
+      h('p', { class: 'muted small', text: 'Для каждой длины m текст раскладывается по m столбцам (каждая m-я буква), и считается средний индекс совпадений. Если m угадана, каждый столбец — это обычный текст, сдвинутый на одну букву ключа, и индекс «подпрыгивает» до уровня языка. Кратные длины тоже хороши, поэтому берём самую короткую из лучших.' }));
+    g.append(icChart(r.lengths, r.keyLen, l)); out.append(g);
+    out.append(h('div', { class: 'card' }, h('h3', { text: '4. Дальше — по столбцам' }), h('p', { class: 'small muted', text: 'Каждый столбец взламывается как шифр Цезаря (подбором сдвига по частотам букв). Найденные сдвиги и дают буквы ключа: ' + r.shifts.map((s, i) => l.alphabet[s] + ' (' + s + ')').join(', ') + '.' })));
+  }
+
+  /* ---------- Вкладка 3: таблицы эксперимента ---------- */
+  function renderHow() {
+    const pc = v => Math.round(v * 100) + '%', box = $('#how-exp'); box.textContent = '';
+    const lensC = [5, 10, 15, 20, 30, 60], lensV = [100, 150, 200, 300, 400];
+    const get = (id, len) => EXP.caesar[id].find(x => x.len === len);
+    const t1 = h('table', { class: 't' }, h('thead', {}, h('tr', {}, h('th', { text: 'Цезарь: букв в тексте' }), h('th', { text: 'Русский' }), h('th', { text: 'English' }))),
+      h('tbody', {}, lensC.map(len => h('tr', {}, h('td', { text: String(len) }), h('td', { text: pc(get('ru', len).rate) }), h('td', { text: pc(get('en', len).rate) })))));
+    const t2 = h('table', { class: 't', style: 'margin-top:12px' }, h('thead', {}, h('tr', {}, h('th', { text: 'Виженер: букв в тексте' }), h('th', { text: 'Русский' }), h('th', { text: 'English' }))),
+      h('tbody', {}, lensV.map(len => h('tr', {}, h('td', { text: String(len) }), h('td', { text: pc(pooledV('ru', len)) }), h('td', { text: pc(pooledV('en', len)) })))));
+    box.append(h('div', { class: 'scroll' }, t1), h('div', { class: 'scroll' }, t2));
+    const tc = EXP.caesar.ru[3].tot, tv = Object.values(EXP.vigenere.ru)[0].find(x => x.len === 100).tot * Object.keys(EXP.vigenere.ru).length;
+    $('#how-exp-note').textContent = 'Цезарь: сдвиг найден верно. Виженер: ключ найден полностью (ключи — случайные буквы длиной от 2 до 8, результаты усреднены по длинам). На каждую длину текста — около ' + tc + ' испытаний для Цезаря и около ' + tv + ' для Виженера (русский язык). Тексты и скрипт эксперимента — в материалах проекта.';
+  }
+
+  /* ---------- Язык ---------- */
+  $$('.lang button').forEach(b => b.addEventListener('click', () => {
+    const old = DEF[st.lang]; st.lang = b.dataset.lang;
+    $$('.lang button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    const nw = DEF[st.lang], l = L();
+    if (!encIn.value.trim() || encIn.value === old.text) encIn.value = nw.text;
+    if (!encKey.value.trim() || encKey.value === old.key) encKey.value = nw.key;
+    encShift.max = String(l.n - 1); if (+encShift.value > l.n - 1) encShift.value = nw.shift;
+    $('#brk-out').textContent = ''; renderEnc();
+  }));
+
+  /* ---------- Старт ---------- */
+  encIn.value = DEF.ru.text; encKey.value = DEF.ru.key; encShift.max = String(L().n - 1); encShift.value = String(DEF.ru.shift);
+  renderEnc(); renderHow();
+  const hv = (location.hash || '').slice(1); showTab(['enc', 'brk', 'how'].includes(hv) ? hv : 'enc');
+  window.addEventListener('hashchange', () => { const x = (location.hash || '').slice(1); if (['enc', 'brk', 'how'].includes(x)) showTab(x); });
+})();
+</script>
+</body></html>
